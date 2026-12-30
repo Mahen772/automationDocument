@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Login</title>
+<meta name="codeQuality:search" content="A practice web shop called code2quality for learning test automation. It has a login page, a product list with add to cart and sorting, a cart and a checkout form. Similar to the Sauce Demo practice site. Light and dark themes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#14213d;--muted:#5b6578;--accent:#1b7f4b;--on:#fff;--line:#d9dee8;--err:#b3261e;--errbg:#fdecea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#17233a;--ink:#eaf0fb;--muted:#a3b0c7;--accent:#4cd08a;--on:#0e1626;--line:#2b3a57;--err:#ffb4ab;--errbg:#3b1d1d}}
+:root[data-theme="dark"]{--bg:#0e1626;--card:#17233a;--ink:#eaf0fb;--muted:#a3b0c7;--accent:#4cd08a;--on:#0e1626;--line:#2b3a57;--err:#ffb4ab;--errbg:#3b1d1d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:22px;text-decoration:none;color:var(--accent)}
+nav{display:flex;gap:16px;align-items:center}
+nav a{text-decoration:none;font-weight:600}
+.badge{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:11px;background:var(--accent);color:var(--on);text-align:center;font-size:13px}
+main{max-width:960px;margin:0 auto;padding:24px 20px}
+.title{font-size:26px;font-weight:700;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+button,.btn{font:inherit;font-weight:600;padding:10px 16px;border:0;border-radius:8px;background:var(--accent);color:var(--on);cursor:pointer;text-decoration:none;display:inline-block}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+input,select{font:inherit;width:100%;padding:11px 12px;margin:0 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+select{width:auto;margin:0}
+.login{max-width:400px;margin:40px auto}
+.logo{text-align:center;color:var(--accent);font-size:38px;margin:0 0 20px}
+.login form button{width:100%}
+.creds{margin-top:16px;font-size:14px;color:var(--muted)}
+.error{background:var(--errbg);color:var(--err);padding:10px 12px;border-radius:8px;margin-bottom:12px;font-weight:600}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.item{display:flex;flex-direction:column;gap:8px}
+.pic{font-size:56px;text-align:center;background:var(--bg);border-radius:8px;padding:12px}
+.item h3{margin:0;font-size:18px}
+.item p{margin:0;color:var(--muted);flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{font-weight:700}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.hint{color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var USERS={standard_user:["secret_sauce",1],locked_out_user:["secret_sauce",0],Code2Quality:["Password@123",1]};
+var P=[["backpack","C2Q Backpack","Carry your laptop and test notes anywhere.",29.99,"🎒"],["tshirt","C2Q T-Shirt","Soft cotton shirt with the code2quality logo.",15.99,"👕"],["hoodie","C2Q Hoodie","Warm fleece hoodie for late-night debugging.",49.99,"🧥"],["mug","C2Q Coffee Mug","Fuel for every test run.",9.99,"☕"],["notebook","C2Q Notebook","Plan your test cases on paper.",7.99,"📓"],["cap","C2Q Cap","Classic cap for quality engineers.",12.99,"🧢"]];
+var user=null,cart=[],sort="az",app=document.getElementById("app");
+function find(id){return P.filter(function(p){return p[0]===id})[0]}
+function money(n){return "$"+n.toFixed(2)}
+function header(){var n=cart.length;return '<header><a class="brand" href="#inventory">code2quality</a><nav><a href="#cart" data-test="shopping-cart-link">Cart'+(n?'<span class="badge" data-test="shopping-cart-badge">'+n+'</span>':'')+'</a><button class="alt" data-act="logout" data-test="logout">Logout</button></nav></header>'}
+function login(err){
+  app.innerHTML='<main class="login"><h1 class="logo">Login Form</h1><div class="card">'+(err?'<div class="error" data-test="error">'+err+'</div>':'')+'<form id="lf"><input id="user-name" data-test="username" placeholder="Username" autocomplete="off"><input id="password" data-test="password" type="password" placeholder="Password" autocomplete="off"><button type="submit" data-test="login-button">Login</button></form></div><div class="card creds"><b>Accepted logins (username / password)</b><br>Code2Quality / Password@123<br>standard_user / secret_sauce<br>locked_out_user / secret_sauce</div></main>';
+  document.getElementById("lf").onsubmit=function(e){
+    e.preventDefault();
+    var u=document.getElementById("user-name").value,p=document.getElementById("password").value;
+    if(!u){return login("Error: Username is required")}
+    if(!p){return login("Error: Password is required")}
+    if(!USERS.hasOwnProperty(u)||p!==USERS[u][0]){return login("Error: Username and password do not match any user in this service")}
+    if(!USERS[u][1]){return login("Error: Sorry, this user has been locked out.")}
+    user=u;location.hash="inventory";route();
+  };
+}
+function inventory(){
+  var l=P.slice();
+  if(sort==="az")l.sort(function(a,b){return a[1]<b[1]?-1:1});
+  if(sort==="za")l.sort(function(a,b){return a[1]<b[1]?1:-1});
+  if(sort==="lohi")l.sort(function(a,b){return a[3]-b[3]});
+  if(sort==="hilo")l.sort(function(a,b){return b[3]-a[3]});
+  var opts=[["az","Name (A to Z)"],["za","Name (Z to A)"],["lohi","Price (low to high)"],["hilo","Price (high to low)"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===sort?' selected':'')+'>'+o[1]+'</option>'}).join("");
+  var items=l.map(function(p){var inC=cart.indexOf(p[0])>-1;return '<div class="card item" data-test="inventory-item"><div class="pic">'+p[4]+'</div><h3 data-test="inventory-item-name">'+p[1]+'</h3><p>'+p[2]+'</p><div class="row"><span class="price" data-test="inventory-item-price">'+money(p[3])+'</span><button class="'+(inC?'alt':'')+'" data-act="'+(inC?'remove':'add')+'" data-id="'+p[0]+'" data-test="'+(inC?'remove-':'add-to-cart-')+p[0]+'">'+(inC?'Remove':'Add to cart')+'</button></div></div>'}).join("");
+  app.innerHTML=header()+'<main><div class="bar"><h2 class="title" style="margin:0">Products</h2><select data-test="product-sort" id="sort">'+opts+'</select></div><div class="grid">'+items+'</div></main>';
+  document.getElementById("sort").onchange=function(){sort=this.value;inventory()};
+}
+function cartView(){
+  var rows=cart.map(function(id){var p=find(id);return '<div class="line" data-test="cart-item"><div><b data-test="inventory-item-name">'+p[1]+'</b><div class="hint">Qty 1</div></div><div class="row"><span class="price">'+money(p[3])+'</span><button class="alt" data-act="remove" data-id="'+id+'" data-test="remove-'+id+'">Remove</button></div></div>'}).join("");
+  app.innerHTML=header()+'<main><h2 class="title">Your Cart</h2><div class="card">'+(rows||'<p class="hint" data-test="empty-cart">Your cart is empty.</p>')+'</div><div class="actions"><a class="btn alt" href="#inventory" data-test="continue-shopping">Continue Shopping</a>'+(cart.length?'<a class="btn" href="#checkout" data-test="checkout">Checkout</a>':'')+'</div></main>';
+}
+function checkout(err){
+  app.innerHTML=header()+'<main><h2 class="title">Checkout: Your Information</h2><div class="card">'+(err?'<div class="error" data-test="error">'+err+'</div>':'')+'<form id="cf"><input id="first-name" data-test="firstName" placeholder="First Name"><input id="last-name" data-test="lastName" placeholder="Last Name"><input id="postal-code" data-test="postalCode" placeholder="Zip/Postal Code"><div class="actions" style="margin-top:0"><a class="btn alt" href="#cart" data-test="cancel">Cancel</a><button type="submit" data-test="continue">Continue</button></div></form></div></main>';
+  document.getElementById("cf").onsubmit=function(e){
+    e.preventDefault();
+    if(!document.getElementById("first-name").value)return checkout("Error: First Name is required");
+    if(!document.getElementById("last-name").value)return checkout("Error: Last Name is required");
+    if(!document.getElementById("postal-code").value)return checkout("Error: Postal Code is required");
+    cart=[];location.hash="complete";route();
+  };
+}
+function complete(){
+  app.innerHTML=header()+'<main><h2 class="title">Checkout: Complete!</h2><div class="card"><h2 data-test="complete-header">Thank you for your order!</h2><p class="hint">Your order has been dispatched. This is a practice site, so nothing will arrive.</p><a class="btn" href="#inventory" data-test="back-to-products">Back Home</a></div></main>';
+}
+function route(){
+  var h=location.hash.slice(1),views={inventory:inventory,cart:cartView,checkout:checkout,complete:complete};
+  if(!(h in views)){if(user&&h===""){location.hash="inventory";return}return login()}
+  if(!user){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return login("Error: You can only open the "+h+" page after you log in.")}
+  views[h]();
+}
+app.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var a=b.getAttribute("data-act"),id=b.getAttribute("data-id");
+  if(a==="add"&&cart.indexOf(id)<0)cart.push(id);
+  if(a==="remove")cart=cart.filter(function(x){return x!==id});
+  if(a==="logout"){user=null;cart=[];try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}return login()}
+  route();
+});
+window.addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>
